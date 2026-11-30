@@ -10,5 +10,5 @@ output "server_name" {
 
 output "ssh_command" {
   description = "Command to connect to the server over SSH"
-  value       = "ssh -i ~/.ssh/oracle_legion ubuntu@${google_compute_address.web.address}"
+  value       = "ssh legion"
 }
