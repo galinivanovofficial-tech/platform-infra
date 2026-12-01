@@ -9,11 +9,17 @@ REGISTRY=us-central1-docker.pkg.dev
 IMAGE="$REGISTRY/project-aee592e9-ccea-48e5-bb0/web/legion-web:$TAG"
 
 run_container() {
+  # Hardening (LEG-116): least privilege. If the site is ever compromised, the
+  # attacker cannot change code, gain privileges or starve the VM.
   docker run -d --name legion --restart unless-stopped \
     --env-file /etc/legion.env -e DATA_DIR=/data \
     --user "$(id -u legion):$(id -g legion)" \
     -v /var/lib/legion:/data \
     -p 127.0.0.1:3000:3000 \
+    --read-only --tmpfs /tmp:rw,noexec,nosuid,size=16m \
+    --cap-drop ALL --security-opt no-new-privileges \
+    --memory 384m --memory-swap 512m --pids-limit 100 \
+    --log-opt max-size=10m --log-opt max-file=3 \
     "$1" >/dev/null
 }
 
